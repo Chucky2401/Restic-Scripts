@@ -28,12 +28,12 @@
     Will simulate removing of V Rising snapshots
   .NOTES
     Name           : Clean-Restic
-    Version        : 3.0.0
+    Version        : 3.0.1
     Created by     : Chucky2401
     Date Created   : 30/06/2022
     Modify by      : Chucky2401
-    Date modified  : 14/04/2025
-    Change         : Exclude parameter fix
+    Date modified  : 15/12/2026
+    Change         : Fix forget, remove `--tag` parameter
   .LINK
     https://github.com/Chucky2401/Restic-Scripts/blob/main/README.md#clean-restic
 #>
@@ -99,7 +99,7 @@ BEGIN {
   Import-Module -Name "$($scriptRoot)\inc\modules\Tjvs.Settings"
   Import-Module -Name "$($scriptRoot)\inc\modules\Tjvs.Message", "$($scriptRoot)\inc\modules\Tjvs.Process", "$($scriptRoot)\inc\modules\Tjvs.Restic"
 
-  #Set-PowerShellUICulture en-US
+  Set-PowerShellUICulture en-US
 
   #-----------------------------------------------------------[Functions]------------------------------------------------------------
 
@@ -253,7 +253,7 @@ PROCESS {
       Write-Progress -Activity $($Message.Prg_Activity -f $($sGame), $($cntDetails), $($numberSnapshotsToRemove), $($iPercentComplete)) -PercentComplete $iPercentComplete -Status $($Message.Prg_Status -f $($sSnapshotId))
 
       If (!$NoDelete) {
-        $oResticProcess = Start-Command -Title "Restic - Forget $($sSnapshotId)" -FilePath restic -ArgumentList "forget --tag `"$sGame`" $sSnapshotId"
+        $oResticProcess = Start-Command -Title "Restic - Forget $($sSnapshotId)" -FilePath restic -ArgumentList "forget $sSnapshotId"
     
         If ($oResticProcess.ExitCode -eq 0) {
           $aResultDelete     = $oResticProcess.stdout.Split("`n") | Where-Object { $PSItem -ne "" }
