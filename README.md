@@ -139,8 +139,9 @@ all the settings.[^1]
 
 3. Shows the 10 games with the most snapshots [^6]
 
-    `.\Get-ResticGameSnapshots.ps1 -CountOnly | Sort-Object Snapshots | Select-Object -Last 10`
+    `.\Get-ResticGameSnapshots.ps1 -CountOnly | Sort-Object Snapshots | Select-Object -Last 10`  
     ![Count](https://i.imgur.com/mW6IQcK.png)
+
 4. Complete demo of getting snapshots and cleaning them for *Hogwarts Legacy*
   [FR](https://github.com/Chucky2401/Restic-Scripts/blob/main/img/FR/Demo_Get/Nettoyer_depuis_Get.gif) / [EN](https://github.com/Chucky2401/Restic-Scripts/blob/main/img/FR/Demo_Get/Clean_from_get.gif)
 
