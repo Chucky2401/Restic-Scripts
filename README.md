@@ -129,7 +129,7 @@ all the settings.[^1]
 
 1. Complete example for *Weed Shop 3*
 
-    `.\Get-ResticGameSnapshots.ps1 | Format-Table -Autosize`
+    `.\Get-ResticGameSnapshots.ps1 | Format-Table -Autosize`  
     ![Weed Shop 3](https://i.imgur.com/02drKGN.png)
 2. Example for *V Rising* [^4] [^5]
 
