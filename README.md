@@ -131,6 +131,7 @@ all the settings.[^1]
 
     `.\Get-ResticGameSnapshots.ps1 | Format-Table -Autosize`  
     ![Weed Shop 3](https://i.imgur.com/02drKGN.png)
+
 2. Example for *V Rising* [^4] [^5]
 
     `.\Get-ResticGameSnapshots.ps1 -Game "V Rising"`
