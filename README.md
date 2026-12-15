@@ -134,8 +134,9 @@ all the settings.[^1]
 
 2. Example for *V Rising* [^4] [^5]
 
-    `.\Get-ResticGameSnapshots.ps1 -Game "V Rising"`
+    `.\Get-ResticGameSnapshots.ps1 -Game "V Rising"`  
     ![V Rising](https://i.imgur.com/INR0cdGl.png)
+
 3. Shows the 10 games with the most snapshots [^6]
 
     `.\Get-ResticGameSnapshots.ps1 -CountOnly | Sort-Object Snapshots | Select-Object -Last 10`
