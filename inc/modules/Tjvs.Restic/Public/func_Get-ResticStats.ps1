@@ -10,12 +10,12 @@ function Get-ResticStats {
       Get-ResticStats
     .NOTES
       Name           : Get-ResticStats
-      Version        : 1.1.3
+      Version        : 1.2.0
       Created by     : Chucky2401
       Date created   : 07/07/2022
       Modified by    : Chucky2401
-      Date modified  : 27/07/2022
-      Change         : Can pass a snapshot Id (short or long)
+      Date modified  : 15/12/2026
+      Change         : Use json format to get data
   #>
   [CmdletBinding()]
   Param (
@@ -24,46 +24,20 @@ function Get-ResticStats {
   )
 
   ## File
-  $oStats = Start-Command -Title "Restic Stats" -FilePath restic -ArgumentList "stats $($SnapshotId)"
-  $sRepoDataSize  = $oStats.stdout.Split("`n") | Select-Object -Skip 2
+  $oStats = Start-Command -Title "Restic Stats" -FilePath restic -ArgumentList "stats $($SnapshotId) --json"
+  $sRepoDataSize  = $oStats.stdout | ConvertFrom-Json
 
   ## Blob
-  $oRawStats = Start-Command -Title "Restic Raw Stats" -FilePath restic -ArgumentList "stats $($SnapshotId) --mode raw-data"
-  $sRepoBlobSize  = $oRawStats.stdout.Split("`n") | Select-Object -Skip 2
+  $oRawStats = Start-Command -Title "Restic Raw Stats" -FilePath restic -ArgumentList "stats $($SnapshotId) --mode raw-data --json"
+  $sRepoBlobSize  = $oRawStats.stdout | ConvertFrom-Json
 
   # Scripts block
   $sbFileSizeInString = {
-    $sSizeInString = ""
-    $deBest = $this.TotalFileSize.GetEnumerator() | Where-Object { $_.Value -lt 1024 -and $_.Value -ge 1 }
-    $sUnity = $deBest.Key
-    $sValue = $deBest.Value
-
-    switch ($sUnity) {
-      "SizeInByte" { $sSizeInString = "$($sValue) B" }
-      "SizeInKByte" { $sSizeInString = "$($sValue) KiB" }
-      "SizeInMByte" { $sSizeInString = "$($sValue) MiB" }
-      "SizeInGByte" { $sSizeInString = "$($sValue) GiB" }
-      Default { $sSizeInString = "$($this.TotalFileSize.SizeInGByte) GiB" }
-    }
-    
-    return $sSizeInString
+    return Format-ByteSize -Bytes $this.TotalFileSize
   }
 
   $sbBlobSizeInString = {
-    $sSizeInString = ""
-    $deBest = $this.TotalBlobSize.GetEnumerator() | Where-Object { $_.Value -lt 1024 -and $_.Value -ge 1 }
-    $sUnity = $deBest.Key
-    $sValue = $deBest.Value
-
-    switch ($sUnity) {
-      "SizeInByte" { $sSizeInString = "$($sValue) B" }
-      "SizeInKByte" { $sSizeInString = "$($sValue) KiB" }
-      "SizeInMByte" { $sSizeInString = "$($sValue) MiB" }
-      "SizeInGByte" { $sSizeInString = "$($sValue) GiB" }
-      Default { $sSizeInString = "$($this.TotalBlobSize.SizeInGByte) GiB" }
-    }
-    
-    return $sSizeInString
+    return Format-ByteSize -Bytes $this.TotalBlobSize
   }
 
   # Pram Add-Member
@@ -80,31 +54,23 @@ function Get-ResticStats {
   }
 
   # Parsing
-  $iNbrSnapshots       = [int]($sRepoDataSize[0].Split(':'))[1].Trim()
-  $iNbrFilesBackup     = [int]($sRepoDataSize[1].Split(':'))[1].Trim()
-  $sTotalFilesSize     = ($sRepoDataSize[2].Split(':'))[1].Trim()
-  $fTotalFilesSize     = [float]($sTotalFilesSize -replace "^(\d+\.?\d+).+", "`$1")
-  $sTotalFileSizeUnity = ($sTotalFilesSize -replace "^\d+\.?\d+(.+)", "`$1").Trim()
-  $iNbrBlob            = [int]($sRepoBlobSize[1].Split(':'))[1].Trim()
-  $sTotalBlobSize      = ($sRepoBlobSize[2].Split(':'))[1].Trim()
-  $fTotalBlobSize      = [float]($sTotalBlobSize -replace "^(\d+\.?\d+).+", "`$1")
-  $sTotalBlobSizeUnity = ($sTotalBlobSize -replace "^\d+\.?\d+(.+)",  "`$1").Trim()
-
-  # Size in hashtable
-  $htFileSize = ConvertTo-HashtableSize $fTotalFilesSize $sTotalFileSizeUnity
-  $htBlobSize = ConvertTo-HashtableSize $fTotalBlobSize $sTotalBlobSizeUnity
+  $iNbrSnapshots       = [int]$sRepoDataSize.snapshots_count
+  $iNbrFilesBackup     = [int]$sRepoDataSize.total_file_count
+  $fTotalFilesSize     = [int64]$sRepoDataSize.total_size
+  $iNbrBlob            = [int]$sRepoBlobSize.total_blob_count
+  $fTotalBlobSize      = [int64]$sRepoBlobSize.total_size
 
   # Ratio
-  $fRatio = [Math]::Round($htBlobSize['SizeInByte']/$htFileSize['SizeInByte']*100, 2)
+  $fRatio = [Math]::Round($fTotalBlobSize/$fTotalFilesSize*100, 2)
 
   # Object creating
   $oStats = [PSCustomObject]@{
     PSTypeName             = 'Tjvs.Restic.Stats'
     SnapshotNumber         = $iNbrSnapshots
     TotalFileBackup        = $iNbrFilesBackup
-    TotalFileSize          = $htFileSize
+    TotalFileSize          = $fTotalFilesSize
     TotalBlob              = $iNbrBlob
-    TotalBlobSize          = $htBlobSize
+    TotalBlobSize          = $fTotalBlobSize
     Ratio                  = $fRatio
   }
 
