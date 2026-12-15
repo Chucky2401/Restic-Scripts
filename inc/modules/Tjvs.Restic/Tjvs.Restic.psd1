@@ -5,13 +5,12 @@
 #
 # Generated on: 13/12/2022
 #
-
 @{
     # Script module or binary module file associated with this manifest.
     RootModule = 'Tjvs.Restic.psm1'
 
     # Version number of this module.
-    ModuleVersion = '1.2.0'
+    ModuleVersion = '1.3.0'
 
     # Supported PSEditions
     CompatiblePSEditions = 'Desktop', 'Core'
@@ -68,7 +67,8 @@
     # NestedModules = @()
 
     # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
-    FunctionsToExport = @('ConvertTo-HashtableSize', 'Get-ResticStats', 'Get-TypeBackup', 'Remove-Environment', 'Set-Environment')
+    FunctionsToExport = @('ConvertTo-HashtableSize', 'Format-ByteSize', 'Get-ResticStats', 'Get-TypeBackup', 'Remove-Environment',
+      'Set-Environment')
 
     # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
     CmdletsToExport = @()
@@ -90,11 +90,9 @@
 
     # Private data to pass to the module specified in RootModule/ModuleToProcess. This may also contain a PSData hashtable with additional module metadata used by PowerShell.
     PrivateData = @{
-
         PSData = @{
-
             # Tags applied to this module. These help with module discovery in online galleries.
-            # Tags = @()
+            Tags = @('restic', 'utility')
 
             # A URL to the license for this module.
             # LicenseUri = ''
@@ -106,7 +104,16 @@
             # IconUri = ''
 
             # ReleaseNotes of this module
-            # ReleaseNotes = ''
+            ReleaseNotes = '# Release Notes
+
+## 1.3.0 - 2026.15.12
+
+### New
+
+- Add ``Format-ByteSize`` to convert size to the best unit
+
+### Change
+- Use in ``Get-ResticStats`` data from json'
 
             # Prerelease string of this module
             # Prerelease = ''
@@ -118,7 +125,6 @@
             # ExternalModuleDependencies = @()
 
         } # End of PSData hashtable
-
     } # End of PrivateData hashtable
 
     # HelpInfo URI of this module
